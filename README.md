@@ -53,10 +53,15 @@ thủ công bằng bảng tính nên dễ sai công thức thuế, bảo hiểm 
 | `Payslip` | Phiếu lương (kết quả tính, không lưu) | Gross, Bonus, Insurance, Tax, Net |
 
 **Value object:** `Money`, `PayPeriod`, `Address`, `WorkSummary`.
-**Enum:** `EmployeeType`, `ContractType`, `LeaveKind`, `LeaveStatus`, `UserRole`.
+**Enum (Core):** `EmployeeType`, `ContractType`, `LeaveKind`, `LeaveStatus`.
+`UserRole` chỉ thuộc tầng giao diện (ConsoleApp) vì vai trò đăng nhập là khái niệm của giao diện, không phải của miền nghiệp vụ.
 
-**Quan hệ:** Employee *có một* Contract và Address (hợp thành); Department *gồm nhiều* Employee (kết tập);
-LeaveRequest và AttendanceRecord tham chiếu Employee qua `EmployeeId`.
+**Quan hệ:**
+- Employee *có một* Contract và Address (hợp thành).
+- Department *gồm nhiều* Employee (kết tập): lớp `Department` giữ `List<Employee>`, được dựng lại lúc chạy bằng cách
+  gom nhân viên theo `Employee.DepartmentName`. Dữ liệu lưu trữ chỉ có `DepartmentName` (khóa liên kết dạng chuỗi),
+  còn quan hệ kết tập chỉ tồn tại ở bộ nhớ khi chương trình chạy.
+- LeaveRequest và AttendanceRecord tham chiếu Employee qua `EmployeeId` (liên kết, không phải kết tập).
 
 ## 5. Quy tắc nghiệp vụ
 
@@ -147,7 +152,7 @@ flowchart LR
 | Kế thừa | `Manager → FullTimeEmployee → Employee`; `AnnualLeave/SickLeave/UnpaidLeave → LeaveRequest`; `IndefiniteContract/FixedTermContract → Contract`; `EmployeeNotFoundException → EntityNotFoundException → HrException` |
 | Thực thi interface | `JsonRepository<T> : IRepository<T>`; `ProgressiveTaxPolicy : ITaxPolicy`; `Department : IOrgUnit` |
 | Hợp thành | `Employee` ◆→ `Contract`, `Address` |
-| Kết tập | `Department` ◇→ `Employee`; `PayrollService` ◇→ các policy |
+| Kết tập | `Department` ◇→ `Employee` (qua `List<Employee>` dựng lúc chạy, xem mục 4); `PayrollService` ◇→ các policy |
 | Phụ thuộc | Service → `IRepository<T>`; `PayrollService` → `IWorkSummaryProvider`; `LeaveService` → `ILeaveApprovalPolicy` |
 
 ## 9. Design Pattern
