@@ -6,6 +6,7 @@ namespace HrSystem.Core.Models;
 /// <summary>Hợp đồng có thời hạn: chỉ có hiệu lực trong khoảng [StartDate, EndDate].</summary>
 public sealed class FixedTermContract : Contract
 {
+    [JsonRequired]
     public DateOnly EndDate { get; init; }
 
     [JsonIgnore]

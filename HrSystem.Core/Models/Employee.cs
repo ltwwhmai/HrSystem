@@ -41,9 +41,12 @@ public abstract class Employee : IEntity
         Contract = contract ?? throw new InvalidEmployeeDataException("Nhân viên phải có hợp đồng.");
     }
 
-    [JsonInclude]
+    // [JsonRequired]: file JSON thiếu trường này thì báo lỗi ngay khi đọc, thay vì tạo ra
+    // nhân viên "rỗng" (tên trống, không có hợp đồng) rồi lỗi NullReference ở chỗ khác.
+    [JsonInclude, JsonRequired]
     public Guid Id { get; private set; }
 
+    [JsonRequired]
     public string FullName
     {
         get => _fullName;
@@ -55,6 +58,7 @@ public abstract class Employee : IEntity
         }
     }
 
+    [JsonRequired]
     public string Email
     {
         get => _email;
@@ -66,6 +70,7 @@ public abstract class Employee : IEntity
         }
     }
 
+    [JsonRequired]
     public Money BaseSalary
     {
         get => _baseSalary;
@@ -77,6 +82,7 @@ public abstract class Employee : IEntity
         }
     }
 
+    [JsonRequired]
     public Contract Contract { get; set; } = null!;
     public Address? Address { get; set; }
     public string DepartmentName { get; set; } = "Chưa phân phòng";

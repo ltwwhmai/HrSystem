@@ -13,6 +13,7 @@ namespace HrSystem.Core.Models;
 [JsonDerivedType(typeof(FixedTermContract), "fixedTerm")]
 public abstract class Contract
 {
+    [JsonRequired]
     public DateOnly StartDate { get; init; }
 
     [JsonIgnore]
