@@ -20,7 +20,8 @@ public class FullTimeEmployee : Employee
     /// <summary>Quy tắc: nghỉ không lương bị trừ theo (lương / 22) mỗi ngày.</summary>
     public override Money CalculateGrossSalary(WorkSummary work)
     {
-        var unpaidDeduction = BaseSalary * (work.UnpaidLeaveDays / (decimal)StandardWorkDays);
+        // Nhân trước, chia sau để không mất độ chính xác; làm tròn đồng.
+        var unpaidDeduction = new Money(BaseSalary.Amount * work.UnpaidLeaveDays / StandardWorkDays).Round();
         return BaseSalary + Allowance - unpaidDeduction;
     }
 

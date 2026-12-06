@@ -17,7 +17,7 @@ public sealed class Department : IOrgUnit
 
     public string Name { get; }
 
-    public IReadOnlyList<Employee> Employees => _employees;
+    public IReadOnlyList<Employee> Employees => _employees.AsReadOnly();
 
     public void AddEmployee(Employee employee) => _employees.Add(employee);
 
