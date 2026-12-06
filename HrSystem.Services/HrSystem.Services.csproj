@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\HrSystem.Core\HrSystem.Core.csproj" />
+  </ItemGroup>
+</Project>
