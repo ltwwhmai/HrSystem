@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>HrSystem</AssemblyName>
+    <RootNamespace>HrSystem.ConsoleApp</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HrSystem.Core\HrSystem.Core.csproj" />
+    <ProjectReference Include="..\HrSystem.Infrastructure\HrSystem.Infrastructure.csproj" />
+    <ProjectReference Include="..\HrSystem.Services\HrSystem.Services.csproj" />
+  </ItemGroup>
+</Project>
