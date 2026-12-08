@@ -16,6 +16,21 @@ public class LeaveRequestTests
     public void NgayKetThucTruocNgayBatDau_NemLoi()
         => Assert.Throws<InvalidLeaveException>(() => Annual(Mon, Mon.AddDays(-1)));
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void LyDoRong_NemLoi_ChoMoiLoaiDon(string? reason)
+    {
+        Assert.Throws<InvalidLeaveException>(() => new AnnualLeave(Emp, Mon, Mon, reason!));
+        Assert.Throws<InvalidLeaveException>(() => new SickLeave(Emp, Mon, Mon, reason!));
+        Assert.Throws<InvalidLeaveException>(() => new UnpaidLeave(Emp, Mon, Mon, reason!));
+    }
+
+    [Fact]
+    public void LyDo_DuocCatKhoangTrang()
+        => Assert.Equal("việc riêng", new AnnualLeave(Emp, Mon, Mon, "  việc riêng ").Reason);
+
     [Fact]
     public void MotNgay_FromBangTo_HopLe()
     {
