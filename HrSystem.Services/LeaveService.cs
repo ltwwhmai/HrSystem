@@ -31,21 +31,18 @@ public sealed class LeaveService : ILeaveService
     }
 
     /// <summary>
-    /// Quy tắc: lý do bắt buộc; không trùng ngày với đơn khác chưa bị từ chối (R11);
-    /// phép năm không vượt quỹ phép của năm (R12).
+    /// Quy tắc: không trùng ngày với đơn khác chưa bị từ chối (R11);
+    /// phép năm không vượt quỹ phép của năm (R12). Lý do bắt buộc do LeaveRequest tự kiểm tra.
     /// </summary>
     public LeaveRequest Submit(Guid employeeId, LeaveKind kind, DateOnly from, DateOnly to, string reason)
     {
         var employee = GetEmployee(employeeId);
 
-        if (string.IsNullOrWhiteSpace(reason))
-            throw new InvalidLeaveException("Phải nhập lý do nghỉ.");
-
         LeaveRequest request = kind switch
         {
-            LeaveKind.Annual => new AnnualLeave(employee.Id, from, to, reason.Trim()),
-            LeaveKind.Sick => new SickLeave(employee.Id, from, to, reason.Trim()),
-            LeaveKind.Unpaid => new UnpaidLeave(employee.Id, from, to, reason.Trim()),
+            LeaveKind.Annual => new AnnualLeave(employee.Id, from, to, reason),
+            LeaveKind.Sick => new SickLeave(employee.Id, from, to, reason),
+            LeaveKind.Unpaid => new UnpaidLeave(employee.Id, from, to, reason),
             _ => throw new InvalidLeaveException($"Loại phép '{kind}' chưa được hỗ trợ.")
         };
 
