@@ -19,6 +19,9 @@ public abstract class LeaveRequest : IEntity
 
     protected LeaveRequest(Guid employeeId, DateOnly from, DateOnly to, string reason)
     {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InvalidLeaveException("Phải nhập lý do nghỉ.");
+
         if (to < from)
             throw new InvalidLeaveException("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.");
 
@@ -26,7 +29,7 @@ public abstract class LeaveRequest : IEntity
         EmployeeId = employeeId;
         From = from;
         To = to;
-        Reason = reason;
+        Reason = reason.Trim();
         Status = LeaveStatus.Pending;
     }
 
