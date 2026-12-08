@@ -77,7 +77,7 @@ thủ công bằng bảng tính nên dễ sai công thức thuế, bảo hiểm 
 | R8 | Chỉ tính lương khi hợp đồng có hiệu lực trong kỳ | `PayrollService` |
 | R9 | Chỉ chấm công vào ngày hợp đồng còn hiệu lực | `AttendanceService` |
 | R10 | Mỗi nhân viên chỉ chấm công một lần mỗi ngày | `AttendanceService` |
-| R11 | Đơn nghỉ không trùng ngày với đơn khác chưa bị từ chối; phải có lý do | `LeaveService` |
+| R11 | Đơn nghỉ phải có lý do (do `LeaveRequest` tự kiểm tra) và không trùng ngày với đơn khác chưa bị từ chối (do `LeaveService` kiểm tra) | `LeaveRequest`, `LeaveService` |
 | R12 | Phép năm không vượt quỹ 12 ngày làm việc mỗi năm (cấu hình được) | `LeaveService` |
 | R13 | HR Admin duyệt mọi đơn; Manager chỉ duyệt đơn cùng phòng và không tự duyệt đơn của mình | `SimpleApprovalPolicy` |
 | R14 | TeamSize của Manager = số người khác cùng phòng, tự cập nhật khi thêm/xóa/chuyển | `TeamSizeSynchronizer` |
@@ -122,9 +122,10 @@ flowchart LR
 | `HrSystem.Services` | Nghiệp vụ, factory, các chính sách. Chỉ biết interface trong Core |
 | `HrSystem.Infrastructure` | Lưu trữ JSON, đọc `appsettings.json` |
 | `HrSystem.ConsoleApp` | Menu, nhập/xuất. Là nơi duy nhất tạo các lớp cụ thể (composition root) |
-| `HrSystem.Tests` | Kiểm thử xUnit |
+| `HrSystem.Tests` | Kiểm thử xUnit cho Core, Infrastructure, Services và ConsoleIO |
 
 `Services` không biết `Infrastructure`: các lớp phụ thuộc nhau qua interface (Dependency Inversion).
+Trong `ConsoleApp`, `ConsoleIO` (đọc số, đọc ngày, hiện menu) cũng không gọi thẳng `System.Console` mà nhận `IConsoleDevice` qua constructor; `Program.cs` truyền vào `SystemConsole`, còn test truyền bàn phím/màn hình giả.
 
 ## 7. Danh sách lớp dự kiến
 
@@ -143,7 +144,7 @@ flowchart LR
 
 **Infrastructure:** `JsonRepository<T>`, `AppSettingsLoader`, `DataPathResolver`
 
-**ConsoleApp:** `ConsoleIO`, `DisplayFormat`, `EmployeePicker`, `UserRole`, `UserSession`, `RoleSelector`, `IMenu`, `MainMenu`, `EmployeeMenu`, `DepartmentMenu`, `AttendanceMenu`, `LeaveMenu`, `PayrollMenu`, `ReportMenu`, `HrApplication`
+**ConsoleApp:** `IConsoleDevice`, `SystemConsole`, `ConsoleIO`, `DisplayFormat`, `EmployeePicker`, `UserRole`, `UserSession`, `RoleSelector`, `IMenu`, `MainMenu`, `EmployeeMenu`, `DepartmentMenu`, `AttendanceMenu`, `LeaveMenu`, `PayrollMenu`, `ReportMenu`, `DataMenu`, `HrApplication`
 
 ## 8. Quan hệ giữa các lớp
 
@@ -153,7 +154,8 @@ flowchart LR
 | Thực thi interface | `JsonRepository<T> : IRepository<T>`; `ProgressiveTaxPolicy : ITaxPolicy`; `Department : IOrgUnit` |
 | Hợp thành | `Employee` ◆→ `Contract`, `Address` |
 | Kết tập | `Department` ◇→ `Employee` (qua `List<Employee>` dựng lúc chạy, xem mục 4); `PayrollService` ◇→ các policy |
-| Phụ thuộc | Service → `IRepository<T>`; `PayrollService` → `IWorkSummaryProvider`; `LeaveService` → `ILeaveApprovalPolicy` |
+| Thực thi interface (giao diện) | `SystemConsole : IConsoleDevice` (bản thật), `FakeConsoleDevice : IConsoleDevice` (bản giả trong test) |
+| Phụ thuộc | `ConsoleIO` → `IConsoleDevice`; Service → `IRepository<T>`; `PayrollService` → `IWorkSummaryProvider`; `LeaveService` → `ILeaveApprovalPolicy` |
 
 ## 9. Design Pattern
 
@@ -161,28 +163,41 @@ flowchart LR
 |---|---|---|
 | **Strategy** | `ITaxPolicy`, `IBonusPolicy`, `IInsurancePolicy` và các cài đặt; `PayrollService` là Context | Luật thuế, bảo hiểm, thưởng hay đổi: thêm chính sách chỉ cần thêm một lớp, không sửa `PayrollService` |
 | **Factory** | `EmployeeFactory` tạo đúng lớp con của `Employee` | Gom logic chọn lớp con vào một chỗ; thêm loại nhân viên không ảnh hưởng nơi khác |
-| **Repository** | `IRepository<T>`, `JsonRepository<T>` | Đổi nơi lưu (JSON, SQLite, bộ nhớ khi test) mà không sửa Service |
+| **Repository** | `IRepository<T>`, `JsonRepository<T>` | Đổi nơi lưu (JSON, SQLite, bộ nhớ khi test) mà không sửa Service. Khi test dùng `FakeRepository<T>` trả bản sao như kho thật |
 | Điểm neo mở rộng | `IOrgUnit` (Composite), `ILeaveApprovalPolicy` (Chain of Responsibility) | Chừa sẵn chỗ gắn thêm tính năng sau |
 
 ## 10. Cách thể hiện các nguyên lý OOP (dự kiến)
 
 | Nguyên lý | Thể hiện |
 |---|---|
-| Đóng gói | Thuộc tính private, setter kiểm tra dữ liệu (`Email`, `BaseSalary`); `Id` chỉ gán một lần; `Status` chỉ đổi qua `Approve()/Reject()` |
+| Đóng gói | Thuộc tính private, setter kiểm tra dữ liệu (`Email`, `BaseSalary`); `Id` chỉ gán một lần; `Status` chỉ đổi qua `Approve()/Reject()`; `LeaveRequest` tự kiểm tra lý do và ngày; `Department.Employees` chỉ đọc |
 | Kế thừa | Cây `Employee` 3 cấp, `LeaveRequest`, `Contract` |
 | Đa hình | `CalculateGrossSalary()`, `IsPaid`, `IsActiveOn()` được override ở từng lớp con |
-| Trừu tượng | Abstract class `Employee`, `Contract`, `LeaveRequest`; các interface Strategy và Repository |
+| Trừu tượng | Abstract class `Employee`, `Contract`, `LeaveRequest`; các interface Strategy, Repository và `IConsoleDevice` |
 | Composition | `Employee` có `Contract`, `Address`; `PayrollService` có các policy |
 
-## 11. Lộ trình thực hiện
+## 11. Kiểm thử
+
+Thư mục `HrSystem.Tests`, chạy bằng `dotnet test`.
+
+| Thư mục | Nội dung | Cách cô lập |
+|---|---|---|
+| `Core/` | Quy tắc trong model: email, lương, giờ làm, lý do và ngày của đơn nghỉ, trạng thái đơn, hợp đồng, đa hình `CalculateGrossSalary`, `Money`, `PayPeriod`, cây exception | Không cần gì thêm |
+| `Infrastructure/` | `JsonRepository` (lưu rồi đọc lại đúng lớp con, file thiếu/hỏng, lỗi giữa chừng, nhiều repository cùng file), `AppSettingsLoader`, `DataPathResolver` | Thư mục tạm `TempDirectory`, tự xóa |
+| `Services/` | Quy tắc nghiệp vụ, hiện có `LeaveService` (R11, R12, R13, lưu trạng thái khi duyệt) | `FakeRepository<T>`: trả bản sao qua JSON như kho thật, nên quên gọi `Update` thì test đỏ |
+| `ConsoleApp/` | Hành vi `ConsoleIO`: nhập sai thì hỏi lại, lỗi nghiệp vụ không làm sập | `FakeConsoleDevice`: hàng đợi dòng "người dùng gõ" và danh sách dòng đã in |
+
+Menu không chứa quy tắc nghiệp vụ nên test nghiệp vụ nằm ở `Services/`, không nằm ở `ConsoleApp/`.
+
+## 12. Lộ trình thực hiện
 
 - [x] Phân tích bài toán, actor, use case, entity, quy tắc nghiệp vụ
 - [x] Thiết kế kiến trúc và danh sách lớp
-- [ ] Cài đặt tầng Core
-- [ ] Cài đặt tầng Infrastructure (JSON, cấu hình)
-- [ ] Cài đặt tầng Services
-- [ ] Cài đặt giao diện console
-- [ ] Viết kiểm thử (tối thiểu 10 test case) và dữ liệu mẫu
+- [x] Cài đặt tầng Core
+- [x] Cài đặt tầng Infrastructure (JSON, cấu hình)
+- [x] Cài đặt tầng Services
+- [x] Cài đặt giao diện console
+- [x] Kiểm thử Core, Infrastructure, ConsoleIO và một phần Services (còn lại: các service khác)
 - [ ] Vẽ sơ đồ lớp, sơ đồ tuần tự
 - [ ] Đóng gói thành file chạy, viết hướng dẫn cài đặt và chạy
 - [ ] Hoàn thiện báo cáo và slide
