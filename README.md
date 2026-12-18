@@ -2,8 +2,8 @@
 
 Bài tập lớn môn Lập trình hướng đối tượng. Ngôn ngữ: **C# / .NET 10**, giao diện **console**.
 
-> **Trạng thái: đã xong phân tích và thiết kế, chưa cài đặt.** Tài liệu này là bản thiết kế làm căn cứ để viết code.
-> Mọi tên lớp, interface và quy tắc dưới đây là **dự kiến**, sẽ được cập nhật nếu thiết kế thay đổi khi cài đặt.
+> **Trạng thái: đã cài đặt xong 4 tầng (Core, Infrastructure, Services, ConsoleApp) và có bộ kiểm thử; còn đóng gói, báo cáo và slide.**
+> Tên lớp, interface và quy tắc dưới đây khớp với code hiện tại.
 
 ---
 
@@ -65,7 +65,7 @@ thủ công bằng bảng tính nên dễ sai công thức thuế, bảo hiểm 
 
 ## 5. Quy tắc nghiệp vụ
 
-| # | Quy tắc | Dự kiến cài ở |
+| # | Quy tắc | Cài ở |
 |---|---|---|
 | R1 | Email đúng định dạng, chuẩn hóa chữ thường | `Employee.Email` |
 | R2 | Lương cơ sở không âm | `Employee.BaseSalary` |
@@ -86,8 +86,8 @@ thủ công bằng bảng tính nên dễ sai công thức thuế, bảo hiểm 
 
 ```
 Gross     = employee.CalculateGrossSalary(work)      (đa hình theo loại nhân viên)
-Bonus     = bonusPolicy.CalculateBonus(Gross)
-Insurance = insurancePolicy.CalculateInsurance(Gross)
+Bonus     = bonusPolicy.CalculateBonus(employee, Gross)
+Insurance = insurancePolicy.CalculateInsurance(employee, Gross)
 Tax       = taxPolicy.CalculateTax(Gross + Bonus - Insurance)
 Net       = Gross + Bonus - Insurance - Tax
 ```
@@ -106,7 +106,9 @@ Net       = Gross + Bonus - Insurance - Tax
 | Thưởng hiệu suất 10% gross | Quản lý |
 | Bảo hiểm 10,5% gross | Chính thức, Quản lý |
 
-## 6. Kiến trúc phân tầng (dự kiến)
+`PayrollService` chọn **chính sách đầu tiên** có `AppliesTo(employee) = true`, nên thứ tự đăng ký trong `Program.cs` quan trọng: `PerformanceBonusPolicy` phải đứng trước `NoBonusPolicy`, `StandardInsurancePolicy` trước `NoInsurancePolicy` (hai lớp `No...` là mặc định, áp dụng cho mọi người). Các tỷ lệ và bậc thuế đọc từ `appsettings.json`.
+
+## 6. Kiến trúc phân tầng
 
 ```mermaid
 flowchart LR
@@ -127,7 +129,7 @@ flowchart LR
 `Services` không biết `Infrastructure`: các lớp phụ thuộc nhau qua interface (Dependency Inversion).
 Trong `ConsoleApp`, `ConsoleIO` (đọc số, đọc ngày, hiện menu) cũng không gọi thẳng `System.Console` mà nhận `IConsoleDevice` qua constructor; `Program.cs` truyền vào `SystemConsole`, còn test truyền bàn phím/màn hình giả.
 
-## 7. Danh sách lớp dự kiến
+## 7. Danh sách lớp
 
 **Core**
 - Models: `Employee`, `FullTimeEmployee`, `PartTimeEmployee`, `Intern`, `Manager`, `Contract`, `IndefiniteContract`, `FixedTermContract`, `LeaveRequest`, `AnnualLeave`, `SickLeave`, `UnpaidLeave`, `AttendanceRecord`, `Department`, `Payslip`
@@ -140,9 +142,9 @@ Trong `ConsoleApp`, `ConsoleIO` (đọc số, đọc ngày, hiện menu) cũng k
 - Service: `EmployeeService`, `DepartmentService`, `AttendanceService`, `LeaveService`, `PayrollService`, `ReportService`, `WorkSummaryProvider`
 - Factory: `EmployeeFactory`
 - Policy: `ProgressiveTaxPolicy`, `FlatTaxPolicy`, `PerformanceBonusPolicy`, `NoBonusPolicy`, `StandardInsurancePolicy`, `NoInsurancePolicy`, `SimpleApprovalPolicy`
-- Khác: `NewEmployeeData`, `DepartmentCostRow`, `RoleCountRow`, `TeamSizeSynchronizer`; mỗi service có một interface tương ứng
+- Khác: `NewEmployeeData`, `DepartmentCostRow`, `RoleCountRow`, `TeamSizeSynchronizer` (internal), `DemoDataSeeder` (nạp dữ liệu mẫu, có `IDemoDataSeeder`); mỗi service có một interface tương ứng
 
-**Infrastructure:** `JsonRepository<T>`, `AppSettingsLoader`, `DataPathResolver`
+**Infrastructure:** `JsonRepository<T>`, `FileGate` (internal, khóa và ghi file an toàn), `AppSettingsLoader`, `DataPathResolver`
 
 **ConsoleApp:** `IConsoleDevice`, `SystemConsole`, `ConsoleIO`, `DisplayFormat`, `EmployeePicker`, `UserRole`, `UserSession`, `RoleSelector`, `IMenu`, `MainMenu`, `EmployeeMenu`, `DepartmentMenu`, `AttendanceMenu`, `LeaveMenu`, `PayrollMenu`, `ReportMenu`, `DataMenu`, `HrApplication`
 
@@ -166,7 +168,7 @@ Trong `ConsoleApp`, `ConsoleIO` (đọc số, đọc ngày, hiện menu) cũng k
 | **Repository** | `IRepository<T>`, `JsonRepository<T>` | Đổi nơi lưu (JSON, SQLite, bộ nhớ khi test) mà không sửa Service. Khi test dùng `FakeRepository<T>` trả bản sao như kho thật |
 | Điểm neo mở rộng | `IOrgUnit` (Composite), `ILeaveApprovalPolicy` (Chain of Responsibility) | Chừa sẵn chỗ gắn thêm tính năng sau |
 
-## 10. Cách thể hiện các nguyên lý OOP (dự kiến)
+## 10. Cách thể hiện các nguyên lý OOP
 
 | Nguyên lý | Thể hiện |
 |---|---|
@@ -198,6 +200,6 @@ Menu không chứa quy tắc nghiệp vụ nên test nghiệp vụ nằm ở `Se
 - [x] Cài đặt tầng Services
 - [x] Cài đặt giao diện console
 - [x] Kiểm thử Core, Infrastructure, ConsoleIO và một phần Services (còn lại: các service khác)
-- [ ] Vẽ sơ đồ lớp, sơ đồ tuần tự
+- [x] Vẽ use case, sơ đồ lớp, sơ đồ tuần tự (thư mục `diagrams/`, mã Mermaid và ảnh)
 - [ ] Đóng gói thành file chạy, viết hướng dẫn cài đặt và chạy
 - [ ] Hoàn thiện báo cáo và slide
