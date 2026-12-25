@@ -2,7 +2,7 @@
 
 Bài tập lớn môn Lập trình hướng đối tượng. Ngôn ngữ: **C# / .NET 10**, giao diện **console**.
 
-> **Trạng thái: đã cài đặt xong 4 tầng (Core, Infrastructure, Services, ConsoleApp) và có bộ kiểm thử; còn đóng gói, báo cáo và slide.**
+> **Trạng thái: đã cài đặt xong 4 tầng (Core, Infrastructure, Services, ConsoleApp) và có bộ kiểm thử; đóng gói, báo cáo và slide.**
 > Tên lớp, interface và quy tắc dưới đây khớp với code hiện tại.
 
 ---
@@ -201,5 +201,5 @@ Menu không chứa quy tắc nghiệp vụ nên test nghiệp vụ nằm ở `Se
 - [x] Cài đặt giao diện console
 - [x] Kiểm thử Core, Infrastructure, ConsoleIO và một phần Services (còn lại: các service khác)
 - [x] Vẽ use case, sơ đồ lớp, sơ đồ tuần tự (thư mục `diagrams/`, mã Mermaid và ảnh)
-- [ ] Đóng gói thành file chạy, viết hướng dẫn cài đặt và chạy
-- [ ] Hoàn thiện báo cáo và slide
+- [x] Đóng gói thành file chạy, viết hướng dẫn cài đặt và chạy
+- [x] Hoàn thiện báo cáo và slide
