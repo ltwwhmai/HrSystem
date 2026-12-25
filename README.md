@@ -3,7 +3,6 @@
 Bài tập lớn môn Lập trình hướng đối tượng. Ngôn ngữ: **C# / .NET 10**, giao diện **console**.
 
 > **Trạng thái: đã cài đặt xong 4 tầng (Core, Infrastructure, Services, ConsoleApp) và có bộ kiểm thử; đóng gói, báo cáo và slide.**
-> Tên lớp, interface và quy tắc dưới đây khớp với code hiện tại.
 
 ---
 
